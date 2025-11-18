@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Timetable Scheduler | Amrita School of Computing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="logged-out admin-locked">
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="assets/images/amrita_logo.png" alt="Amrita Logo" class="amrita-logo">
+                    <div class="logo-text">
+                        <h1>TimeTable Pro</h1>
+                        <p class="logo-subtitle">Amrita School of Computing</p>
+                    </div>
+                </div>
+
+                <nav class="nav">
+                    <!-- Admin Login Button (NEW!) -->
+                    <button class="nav-btn" id="adminLoginBtn">
+                        <i class="fas fa-user-shield"></i> <span id="adminLoginText">Admin Login</span>
+                    </button>
+                    
+                    <!-- Teacher Login Button -->
+                    <button class="nav-btn" id="teacherLoginBtn">
+                        <i class="fas fa-user"></i> <span id="loginText">Teacher Login</span>
+                    </button>
+                    
+                    <button class="nav-btn active" data-view="week">
+                        <i class="fas fa-calendar-week"></i> Week View
+                    </button>
+                    <button class="nav-btn" data-view="day">
+                        <i class="fas fa-calendar-day"></i> Day View
+                    </button>
+                    
+                    <!-- Admin-only buttons (hidden by default) -->
+                    <button class="nav-btn admin-only" id="addEventBtn" style="display: none;">
+                        <i class="fas fa-plus"></i> Add Class
+                    </button>
+                    <button class="nav-btn admin-only" id="manageFacultyBtn" style="display: none;">
+                        <i class="fas fa-users"></i> Manage Faculty
+                    </button>
+                    
+                    <button class="nav-btn" id="syncBtn">
+                        <i class="fas fa-sync-alt"></i> Sync
+                    </button>
+                    <button class="nav-btn" id="exportBtn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Sidebar Info -->
+            <aside class="sidebar">
+                <div class="info-card">
+                    <h3><i class="fas fa-info-circle"></i> Course Details</h3>
+                    <p><strong>Section:</strong> D: AIE</p>
+                    <p><strong>Room:</strong> C 402</p>
+                    <p><strong>Semester:</strong> Odd Semester 2025-26</p>
+                    <p><strong>Advisor:</strong> Dr. Manju Khanna</p>
+                </div>
+
+                <div class="legend-card">
+                    <h3><i class="fas fa-palette"></i> Subject Legend</h3>
+                    <div class="legend-items" id="legendItems"></div>
+                </div>
+
+                <div class="stats-card">
+                    <h3><i class="fas fa-chart-bar"></i> Weekly Stats</h3>
+                    <div class="stat-item">
+                        <span>Total Classes:</span>
+                        <strong id="totalClasses">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Hours/Week:</span>
+                        <strong id="totalHours">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Lab Sessions:</span>
+                        <strong id="labSessions">0</strong>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Timetable Grid -->
+            <section class="timetable-section">
+                <div class="timetable-header">
+                    <h2>Weekly Schedule</h2>
+                    <div class="view-controls">
+                        <button class="icon-btn" id="prevWeek">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="current-week" id="currentWeek">Week of Nov 16, 2025</span>
+                        <button class="icon-btn" id="nextWeek">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="timetable-container">
+                    <table class="timetable" id="timetable">
+                        <thead>
+                            <tr>
+                                <th class="time-column">Time</th>
+                                <th>Monday</th>
+                                <th>Tuesday</th>
+                                <th>Wednesday</th>
+                                <th>Thursday</th>
+                                <th>Friday</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timetableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Add/Edit Event Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Class</h2>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label>Subject Code</label>
+                    <input type="text" id="subjectCode" placeholder="e.g., 22AIE401" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject Name</label>
+                    <input type="text" id="subjectName" placeholder="e.g., Reinforcement Learning" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Day</label>
+                        <select id="day" required>
+                            <option value="">Select Day</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="classType" required>
+                            <option value="Lecture">Lecture</option>
+                            <option value="Lab">Lab</option>
+                            <option value="Evaluation">Evaluation</option>
+                            <option value="Project">Project</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <input type="time" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Time</label>
+                        <input type="time" id="endTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Faculty</label>
+                    <input type="text" id="faculty" placeholder="e.g., Dr. Nippun Kumar">
+                </div>
+                <div class="form-group">
+                    <label>Room</label>
+                    <input type="text" id="room" placeholder="e.g., C 402">
+                </div>
+                <div class="form-group">
+                    <label>Color</label>
+                    <input type="color" id="color" value="#4CAF50">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="deleteBtn" style="margin-right: auto; display: none;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Class</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Conflict Warning Modal -->
+    <div class="modal" id="conflictModal">
+        <div class="modal-content conflict-modal-content">
+            <div class="modal-header conflict-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Time Slot Conflict Detected</h2>
+            </div>
+            <div class="conflict-body">
+                <p class="conflict-message">The following class(es) are already scheduled at this time:</p>
+                <div class="conflict-list" id="conflictList"></div>
+                <div class="conflict-details">
+                    <p><strong>New Class:</strong> <span id="newClassDetails"></span></p>
+                    <p><strong>Day:</strong> <span id="conflictDay"></span></p>
+                    <p><strong>Time:</strong> <span id="conflictTime"></span></p>
+                </div>
+                <p class="conflict-question">What would you like to do?</p>
+            </div>
+            <div class="conflict-actions">
+                <button type="button" class="btn btn-secondary" id="keepExistingBtn">
+                    <i class="fas fa-times"></i> Cancel - Choose Different Time
+                </button>
+                <button type="button" class="btn btn-danger" id="replaceBtn">
+                    <i class="fas fa-exchange-alt"></i> Replace Existing with New Class
+                </button>
+                <button type="button" class="btn btn-success" id="addBothBtn">
+                    <i class="fas fa-layer-group"></i> Keep Both (Stack View)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal (NEW!) -->
+    <div class="modal" id="adminLoginModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #8E0038, #C2185B);">
+                <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
+                <button class="close-btn" id="closeAdminLoginModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="adminLoginForm">
+                <div style="padding: 1.5rem;">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="adminUsername" placeholder="Enter admin username" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-sign-in-alt"></i> Login as Admin
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Teacher Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user"></i> Teacher Login</h2>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Teacher Name</label>
+                    <input type="text" id="teacherName" placeholder="Dr. Nippun Kumar" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="teacherEmail" placeholder="nippun@amrita.edu" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Swap Request Modal -->
+    <div class="modal" id="swapModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-exchange-alt"></i> Request Class Swap</h2>
+                <button class="close-btn" id="closeSwapModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="swap-form-container">
+                <div class="swap-info">
+                    <h3>Your Class</h3>
+                    <div id="yourClassInfo"></div>
+                </div>
+                <form id="swapForm">
+                    <div class="form-group">
+                        <label>Swap With Teacher</label>
+                        <input type="text" id="swapTeacherName" placeholder="e.g., Dr. Krish Naik" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Teacher's Email</label>
+                        <input type="email" id="swapTeacherEmail" placeholder="teacher@amrita.edu" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Their Class to Swap</label>
+                        <select id="swapTargetClass" required>
+                            <option value="">-- Select a class --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason for Swap</label>
+                        <textarea id="swapReason" rows="3" placeholder="e.g., Medical appointment" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelSwapBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Send Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests Panel -->
+    <div class="pending-requests-panel" id="pendingPanel">
+        <button class="toggle-panel-btn" id="togglePending">
+            <i class="fas fa-bell"></i>
+            <span class="badge" id="pendingCount">0</span>
+        </button>
+        <div class="pending-content" id="pendingContent">
+            <h3><i class="fas fa-bell"></i> Swap Requests</h3>
+            <div id="pendingList"></div>
+        </div>
+    </div>
+
+    <!-- EmailJS CDN -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function(){
+            emailjs.init("CgT9IC9dnci8WQALM");
+        })();
+    </script>
+    <script src="js/script.js"></script>
+</body>
+</html>
